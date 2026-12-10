@@ -2,6 +2,35 @@ import { db } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
+const ACCENT_COLORS = [
+  '#facc15',
+  '#38bdf8',
+  '#4ade80',
+  '#f472b6',
+  '#a78bfa',
+  '#fb923c',
+  '#2dd4bf',
+  '#f87171',
+];
+
+function shortDesc(raw: string | null | undefined, name: string): string {
+  if (!raw) return `Aplikasi pintar ${name} oleh Bersama FZ untuk mudahkan urusan harian anda.`;
+  const clean = raw
+    .replace(/[#*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Ambil 1-2 ayat pertama yang ringkas dan mudah difahami pelanggan
+  const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const picked = sentences.slice(0, 2).join(' ');
+  return picked.length > 165 ? `${picked.slice(0, 162)}...` : picked;
+}
+
+function appInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
+
 export default async function HubHomePage({
   searchParams,
 }: {
@@ -11,14 +40,20 @@ export default async function HubHomePage({
 
   const [{ data: projects }, { data: profiles }] = await Promise.all([
     db.from('projects').select('id, slug, name, url').eq('status', 'active').order('created_at'),
-    db.from('project_profiles').select('project_id, verified_facts'),
+    db.from('project_profiles').select('project_id, raw_profile, verified_facts'),
   ]);
 
-  const playUrlMap: Record<string, string | null> = {};
+  const profileMap: Record<string, { desc: string; playUrl: string | null }> = {};
   for (const pr of profiles ?? []) {
-    const u = (pr.verified_facts as any)?.play_store_url ?? null;
-    if (pr.project_id && u) playUrlMap[pr.project_id] = u;
+    if (!pr.project_id) continue;
+    const vf = (pr.verified_facts as any) ?? {};
+    profileMap[pr.project_id] = {
+      desc: vf?.storyboard?.deep_summary || pr.raw_profile || '',
+      playUrl: vf?.play_store_url ?? null,
+    };
   }
+
+  const totalApps = projects?.length ?? 0;
 
   return (
     <main
@@ -30,14 +65,14 @@ export default async function HubHomePage({
         justifyContent: 'center',
       }}
     >
-      <div style={{ width: '100%', maxWidth: 460 }}>
+      <div style={{ width: '100%', maxWidth: 540 }}>
         {/* Header Logo Bersama FZ */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <img
             src="/logo-fz.jpg"
             alt="Bersama FZ"
-            width={88}
-            height={88}
+            width={86}
+            height={86}
             style={{
               borderRadius: '50%',
               objectFit: 'cover',
@@ -45,10 +80,24 @@ export default async function HubHomePage({
               boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
             }}
           />
-          <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>BERSAMA FZ</h1>
+          <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>FZHub · Bersama FZ</h1>
           <p style={{ margin: 0, color: '#cbd5e1', fontSize: 13 }}>
-            Inovasi · Kreativiti · Kejayaan — Pautan Rasmi &amp; Pusat Pembayaran
+            Pilih aplikasi di bawah — setiap kad menerangkan fungsi aplikasi sebelum anda masuk
           </p>
+          <div
+            style={{
+              display: 'inline-block',
+              marginTop: 10,
+              padding: '4px 12px',
+              borderRadius: 999,
+              background: 'rgba(250,204,21,0.16)',
+              color: '#facc15',
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            {totalApps} Aplikasi Aktif Tersedia
+          </div>
         </div>
 
         {params?.pay_err && (
@@ -62,62 +111,114 @@ export default async function HubHomePage({
           </div>
         )}
 
-        {/* Senarai Aplikasi Aktif */}
-        <section style={{ display: 'grid', gap: 12, marginBottom: 24 }}>
+        {/* Senarai Aplikasi (Sedia untuk 10+ Pautan dengan Logo & Penerangan Fungsi) */}
+        <section style={{ display: 'grid', gap: 12, marginBottom: 26 }}>
           {projects?.length ? (
-            projects.map((p: any) => {
-              const playUrl = playUrlMap[p.id];
+            projects.map((p: any, idx: number) => {
+              const info = profileMap[p.id];
+              const playUrl = info?.playUrl ?? null;
               const isPlay = Boolean(playUrl || String(p.url).includes('play.google.com'));
+              const accent = ACCENT_COLORS[idx % ACCENT_COLORS.length];
+              const desc = shortDesc(info?.desc, p.name);
+
               return (
                 <div
                   key={p.id}
                   style={{
-                    background: 'rgba(255,255,255,0.08)',
-                    border: '1px solid rgba(255,255,255,0.16)',
+                    background: 'rgba(255,255,255,0.07)',
+                    border: '1px solid rgba(255,255,255,0.14)',
                     borderRadius: 14,
                     padding: 14,
                     display: 'grid',
                     gap: 10,
                   }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: 16 }}>{p.name}</div>
-                  <a
-                    href={`/go/${p.slug}`}
-                    style={{
-                      display: 'block',
-                      textAlign: 'center',
-                      padding: '12px 14px',
-                      borderRadius: 10,
-                      background: '#facc15',
-                      color: '#0f172a',
-                      fontWeight: 700,
-                      textDecoration: 'none',
-                      fontSize: 15,
-                    }}
-                  >
-                    {isPlay ? '▶ Muat Turun / Buka Aplikasi' : '🚀 Buka Aplikasi Sekarang'}
-                  </a>
-                  {playUrl && playUrl !== p.url && (
-                    <a
-                      href={playUrl}
-                      target="_blank"
-                      rel="noreferrer"
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                    {/* Logo / Ikon Aplikasi */}
+                    <div
                       style={{
-                        display: 'block',
-                        textAlign: 'center',
-                        padding: '10px 14px',
-                        borderRadius: 10,
-                        background: '#000',
-                        color: '#4ade80',
-                        border: '1px solid rgba(255,255,255,0.28)',
-                        fontWeight: 700,
-                        textDecoration: 'none',
-                        fontSize: 13,
+                        width: 52,
+                        height: 52,
+                        borderRadius: 12,
+                        background: accent,
+                        color: '#0f172a',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 800,
+                        fontSize: 18,
+                        flexShrink: 0,
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
                       }}
                     >
-                      ▶ Dapatkan di Google Play Store
+                      {appInitials(p.name)}
+                    </div>
+
+                    {/* Nama + Penerangan Jelas "Untuk Apa App Ini" */}
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <b style={{ fontSize: 16, color: '#ffffff' }}>{p.name}</b>
+                        <span
+                          style={{
+                            fontSize: 10,
+                            padding: '2px 7px',
+                            borderRadius: 999,
+                            background: 'rgba(255,255,255,0.12)',
+                            color: '#e2e8f0',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {isPlay ? 'Google Play' : 'Aplikasi Web'}
+                        </span>
+                      </div>
+                      <p style={{ margin: '5px 0 0', fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>
+                        {desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Butang Terus Masuk */}
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <a
+                      href={`/go/${p.slug}`}
+                      style={{
+                        flex: 1,
+                        minWidth: 160,
+                        textAlign: 'center',
+                        padding: '11px 14px',
+                        borderRadius: 10,
+                        background: '#facc15',
+                        color: '#0f172a',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        fontSize: 14,
+                      }}
+                    >
+                      {isPlay ? '▶ Buka / Muat Turun' : '🚀 Buka Aplikasi Sekarang'}
                     </a>
-                  )}
+                    {playUrl && playUrl !== p.url && (
+                      <a
+                        href={playUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          flex: 1,
+                          minWidth: 150,
+                          textAlign: 'center',
+                          padding: '11px 14px',
+                          borderRadius: 10,
+                          background: '#000',
+                          color: '#4ade80',
+                          border: '1px solid rgba(255,255,255,0.28)',
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                          fontSize: 13,
+                        }}
+                      >
+                        ▶ Google Play Store
+                      </a>
+                    )}
+                  </div>
                 </div>
               );
             })
@@ -193,7 +294,7 @@ export default async function HubHomePage({
         </section>
 
         <footer style={{ textAlign: 'center', marginTop: 28, color: '#64748b', fontSize: 12 }}>
-          © {new Date().getFullYear()} Bersama FZ · Pautan Rasmi
+          © {new Date().getFullYear()} Bersama FZ · FZHub
         </footer>
       </div>
     </main>
