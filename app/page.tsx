@@ -66,21 +66,28 @@ export default async function HubHomePage({
       }}
     >
       <div style={{ width: '100%', maxWidth: 540 }}>
-        {/* Header Logo Bersama FZ */}
+        {/* Gambar Utama Rasmi Bersama FZ (fzhab.online) */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <img
-            src="/logo-fz.jpg"
-            alt="Bersama FZ"
-            width={86}
-            height={86}
+          <div
             style={{
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: '3px solid #facc15',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+              borderRadius: 20,
+              overflow: 'hidden',
+              border: '2px solid rgba(250,204,21,0.55)',
+              boxShadow: '0 14px 36px rgba(0,0,0,0.5)',
+              marginBottom: 14,
+              background: '#0b1530',
             }}
-          />
-          <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>FZHub · Bersama FZ</h1>
+          >
+            <img
+              src="/hero-banner.webp"
+              alt="Bersama FZ — fzhab.online"
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+              }}
+            />
+          </div>
           <p style={{ margin: 0, color: '#cbd5e1', fontSize: 13 }}>
             Pilih aplikasi di bawah — setiap kad menerangkan fungsi aplikasi sebelum anda masuk
           </p>
