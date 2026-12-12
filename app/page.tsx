@@ -203,6 +203,20 @@ export default async function HubHomePage({
                         >
                           {isPlay ? 'Google Play' : 'Aplikasi Web'}
                         </span>
+                        <span
+                          style={{
+                            fontSize: 10,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: (info?.priceMyr ?? 0) > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)',
+                            color: (info?.priceMyr ?? 0) > 0 ? '#4ade80' : '#7dd3fc',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {(info?.priceMyr ?? 0) > 0
+                            ? `RM ${info.priceMyr} · ${cycleText(info.priceCycle)}`
+                            : 'Percuma'}
+                        </span>
                       </div>
                       <p style={{ margin: '5px 0 0', fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>
                         {desc}
@@ -264,6 +278,7 @@ export default async function HubHomePage({
 
         {/* Pusat Pembayaran ToyyibPay (FPX / DuitNow) */}
         <section
+          id="bayar"
           style={{
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid rgba(250,204,21,0.35)',
@@ -282,14 +297,19 @@ export default async function HubHomePage({
               required
               style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
             >
-              {pricedProjects.map((pp) => (
-                <option key={pp.id} value={`project:${pp.id}`}>
-                  {pp.name} — RM {pp.priceMyr} ({cycleText(pp.priceCycle)})
-                </option>
-              ))}
-              <option value="starter:39">Pelan Starter — RM 39 / bulan</option>
-              <option value="pro:99">Pelan Pro — RM 99 / bulan</option>
-              <option value="agency:249">Pelan Agensi — RM 249 / bulan</option>
+              {pricedProjects.length > 0 ? (
+                pricedProjects.map((pp) => (
+                  <option key={pp.id} value={`project:${pp.id}`}>
+                    {pp.name} — RM {pp.priceMyr} ({cycleText(pp.priceCycle)})
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="starter:39">Pelan Starter — RM 39 / bulan</option>
+                  <option value="pro:99">Pelan Pro — RM 99 / bulan</option>
+                  <option value="agency:249">Pelan Agensi — RM 249 / bulan</option>
+                </>
+              )}
             </select>
 
             <input
