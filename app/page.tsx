@@ -43,32 +43,51 @@ export default async function HubHomePage({
     db.from('project_profiles').select('project_id, raw_profile, verified_facts'),
   ]);
 
+  type Tier = { name: string; price_myr: number; cycle: string };
   const profileMap: Record<
     string,
-    { desc: string; playUrl: string | null; priceMyr: number; priceCycle: string }
+    { desc: string; playUrl: string | null; priceMyr: number; priceCycle: string; tiers: Tier[] }
   > = {};
   for (const pr of profiles ?? []) {
     if (!pr.project_id) continue;
     const vf = (pr.verified_facts as any) ?? {};
+    const tiers: Tier[] = Array.isArray(vf?.pricing_tiers)
+      ? vf.pricing_tiers
+          .filter((t: any) => t?.name)
+          .map((t: any) => ({
+            name: String(t.name),
+            price_myr: Number(t.price_myr ?? 0) || 0,
+            cycle: String(t.cycle ?? 'once'),
+          }))
+      : [];
     profileMap[pr.project_id] = {
       desc: vf?.storyboard?.deep_summary || pr.raw_profile || '',
       playUrl: vf?.play_store_url ?? null,
       priceMyr: Number(vf?.price_myr ?? 0) || 0,
       priceCycle: String(vf?.price_cycle ?? 'once'),
+      tiers,
     };
   }
 
-  const pricedProjects = (projects ?? [])
-    .map((p: any) => {
-      const info = profileMap[p.id];
-      return {
-        id: p.id,
-        name: p.name,
-        priceMyr: info?.priceMyr ?? 0,
-        priceCycle: info?.priceCycle ?? 'once',
-      };
-    })
-    .filter((p) => p.priceMyr > 0);
+  const checkoutOptions: Array<{ value: string; label: string }> = [];
+  for (const p of projects ?? []) {
+    const info = profileMap[p.id];
+    if (info?.tiers?.length) {
+      info.tiers.forEach((t, idx) => {
+        if (t.price_myr > 0) {
+          checkoutOptions.push({
+            value: `tier:${p.id}:${idx}`,
+            label: `${p.name} · ${t.name} — RM ${t.price_myr} (${cycleText(t.cycle)})`,
+          });
+        }
+      });
+    } else if ((info?.priceMyr ?? 0) > 0) {
+      checkoutOptions.push({
+        value: `project:${p.id}`,
+        label: `${p.name} — RM ${info.priceMyr} (${cycleText(info.priceCycle)})`,
+      });
+    }
+  }
 
   function cycleText(cycle: string): string {
     if (cycle === 'monthly') return '/ bulan';
@@ -203,20 +222,38 @@ export default async function HubHomePage({
                         >
                           {isPlay ? 'Google Play' : 'Aplikasi Web'}
                         </span>
-                        <span
-                          style={{
-                            fontSize: 10,
-                            padding: '2px 8px',
-                            borderRadius: 999,
-                            background: (info?.priceMyr ?? 0) > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)',
-                            color: (info?.priceMyr ?? 0) > 0 ? '#4ade80' : '#7dd3fc',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {(info?.priceMyr ?? 0) > 0
-                            ? `RM ${info.priceMyr} · ${cycleText(info.priceCycle)}`
-                            : 'Percuma'}
-                        </span>
+                        {info?.tiers?.length ? (
+                          info.tiers.map((t, ti) => (
+                            <span
+                              key={ti}
+                              style={{
+                                fontSize: 10,
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                background: t.price_myr > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)',
+                                color: t.price_myr > 0 ? '#4ade80' : '#7dd3fc',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {t.name}: {t.price_myr > 0 ? `RM${t.price_myr}` : 'Percuma'}
+                            </span>
+                          ))
+                        ) : (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                              background: (info?.priceMyr ?? 0) > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)',
+                              color: (info?.priceMyr ?? 0) > 0 ? '#4ade80' : '#7dd3fc',
+                              fontWeight: 700,
+                            }}
+                          >
+                            {(info?.priceMyr ?? 0) > 0
+                              ? `RM ${info.priceMyr} · ${cycleText(info.priceCycle)}`
+                              : 'Percuma'}
+                          </span>
+                        )}
                       </div>
                       <p style={{ margin: '5px 0 0', fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>
                         {desc}
@@ -297,10 +334,10 @@ export default async function HubHomePage({
               required
               style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
             >
-              {pricedProjects.length > 0 ? (
-                pricedProjects.map((pp) => (
-                  <option key={pp.id} value={`project:${pp.id}`}>
-                    {pp.name} — RM {pp.priceMyr} ({cycleText(pp.priceCycle)})
+              {checkoutOptions.length > 0 ? (
+                checkoutOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
                   </option>
                 ))
               ) : (

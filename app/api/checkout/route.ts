@@ -10,6 +10,27 @@ const ALLOWED_PLANS: Record<string, { label: string; amountSen: number }> = {
 async function resolvePlan(planKey: string): Promise<{ label: string; amountSen: number } | null> {
   if (ALLOWED_PLANS[planKey]) return ALLOWED_PLANS[planKey];
 
+  if (planKey.startsWith('tier:')) {
+    const parts = planKey.split(':');
+    const projectId = parts[1]?.trim();
+    const tierIdx = Number(parts[2]);
+    if (!projectId || !Number.isInteger(tierIdx) || tierIdx < 0 || tierIdx > 3) return null;
+
+    const [{ data: proj }, { data: prof }] = await Promise.all([
+      db.from('projects').select('name').eq('id', projectId).eq('status', 'active').maybeSingle(),
+      db.from('project_profiles').select('verified_facts').eq('project_id', projectId).maybeSingle(),
+    ]);
+    const tiers = (prof?.verified_facts as any)?.pricing_tiers;
+    const tier = Array.isArray(tiers) ? tiers[tierIdx] : null;
+    const priceMyr = Number(tier?.price_myr ?? 0);
+    if (!proj?.name || !tier?.name || !Number.isFinite(priceMyr) || priceMyr < 1) return null;
+
+    return {
+      label: `${proj.name} ${tier.name}`.slice(0, 30),
+      amountSen: Math.round(priceMyr * 100),
+    };
+  }
+
   if (planKey.startsWith('project:')) {
     const projectId = planKey.slice('project:'.length).trim();
     if (!projectId) return null;
