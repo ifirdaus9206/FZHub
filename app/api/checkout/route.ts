@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       billPriceSetting: '1',
       billPayorInfo: '1',
       billAmount: String(plan.amountSen),
-      billReturnUrl: `${siteUrl}/?pay_status=success`,
+      billReturnUrl: `${siteUrl}/`,
       billCallbackUrl: `${siteUrl}/api/checkout`,
       billTo: name,
       billEmail: email,

@@ -34,7 +34,7 @@ function appInitials(name: string): string {
 export default async function HubHomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ pay_err?: string; pay_status?: string }>;
+  searchParams: Promise<{ pay_err?: string; status_id?: string; billcode?: string }>;
 }) {
   const params = await searchParams;
 
@@ -105,9 +105,19 @@ export default async function HubHomePage({
             {params.pay_err}
           </div>
         )}
-        {params?.pay_status === 'success' && (
+        {params?.status_id === '1' && (
           <div style={{ padding: 12, borderRadius: 10, background: '#14532d', border: '1px solid #4ade80', fontSize: 13, marginBottom: 16 }}>
-            Terima kasih! Pembayaran anda telah diterima.
+            ✅ Terima kasih! Pembayaran FPX anda telah berjaya diterima.
+          </div>
+        )}
+        {params?.status_id === '2' && (
+          <div style={{ padding: 12, borderRadius: 10, background: '#713f12', border: '1px solid #facc15', fontSize: 13, marginBottom: 16 }}>
+            ⏳ Pembayaran anda sedang diproses (Pending). Sila semak e-mel resit sebentar lagi.
+          </div>
+        )}
+        {params?.status_id === '3' && (
+          <div style={{ padding: 12, borderRadius: 10, background: '#7f1d1d', border: '1px solid #f87171', fontSize: 13, marginBottom: 16 }}>
+            ❌ Pembayaran dibatalkan atau gagal. Tiada caj dikenakan — anda boleh cuba semula bila-bila masa.
           </div>
         )}
 
