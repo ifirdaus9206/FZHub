@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/supabase';
+import { normalizePlanId } from '@/lib/verifyToyyibpay';
 
-const ALLOWED_PLANS: Record<string, { label: string; amountSen: number }> = {
-  'starter:39': { label: 'Bersama FZ Starter', amountSen: 3900 },
-  'pro:99': { label: 'Bersama FZ Pro', amountSen: 9900 },
-  'agency:249': { label: 'Bersama FZ Agensi', amountSen: 24900 },
+const ALLOWED_PLANS: Record<string, { label: string; amountSen: number; planId: string; projectId?: string | null }> = {
+  'starter:39': { label: 'Bersama FZ Starter', amountSen: 3900, planId: 'starter' },
+  'pro:99': { label: 'Bersama FZ Pro', amountSen: 9900, planId: 'pro' },
+  'agency:249': { label: 'Bersama FZ Brand', amountSen: 24900, planId: 'brand' },
 };
 
-async function resolvePlan(planKey: string): Promise<{ label: string; amountSen: number } | null> {
+async function resolvePlan(
+  planKey: string
+): Promise<{ label: string; amountSen: number; planId: string; projectId?: string | null } | null> {
   if (ALLOWED_PLANS[planKey]) return ALLOWED_PLANS[planKey];
 
   if (planKey.startsWith('tier:')) {
@@ -28,6 +31,8 @@ async function resolvePlan(planKey: string): Promise<{ label: string; amountSen:
     return {
       label: `${proj.name} ${tier.name}`.slice(0, 30),
       amountSen: Math.round(priceMyr * 100),
+      planId: normalizePlanId(String(tier.name)),
+      projectId,
     };
   }
 
@@ -46,6 +51,8 @@ async function resolvePlan(planKey: string): Promise<{ label: string; amountSen:
     return {
       label: String(proj.name).slice(0, 30),
       amountSen: Math.round(priceMyr * 100),
+      planId: normalizePlanId(String(proj.name)),
+      projectId,
     };
   }
 
@@ -78,6 +85,7 @@ export async function POST(req: NextRequest) {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || new URL('/', req.url).origin).replace(/\/$/, '');
 
   try {
+    const orderRef = `FZ-${Date.now()}`;
     const body = new URLSearchParams({
       userSecretKey: secretKey,
       categoryCode,
@@ -87,7 +95,8 @@ export async function POST(req: NextRequest) {
       billPayorInfo: '1',
       billAmount: String(plan.amountSen),
       billReturnUrl: `${siteUrl}/`,
-      billCallbackUrl: `${siteUrl}/api/checkout`,
+      billCallbackUrl: `${siteUrl}/api/toyyibpay-callback`,
+      billExternalReferenceNo: orderRef,
       billTo: name,
       billEmail: email,
       billPhone: phone,
@@ -107,6 +116,23 @@ export async function POST(req: NextRequest) {
         303
       );
     }
+
+    // Rekod pesanan pending supaya callback ToyyibPay boleh terus buka plan_id di Supabase profiles
+    await db
+      .from('payment_orders')
+      .insert({
+        bill_code: String(billCode),
+        order_ref: orderRef,
+        email: email.toLowerCase(),
+        customer_name: name,
+        phone,
+        project_id: plan.projectId ?? null,
+        plan_id: plan.planId,
+        plan_label: plan.label,
+        amount_sen: plan.amountSen,
+        status: 'pending',
+      })
+      .then(() => {}, () => {});
 
     return NextResponse.redirect(`${apiBase}/${billCode}`, 303);
   } catch {

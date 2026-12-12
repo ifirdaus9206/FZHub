@@ -1,4 +1,5 @@
 import { db } from '@/lib/supabase';
+import { verifyAndUnlockBill } from '@/lib/verifyToyyibpay';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,11 @@ export default async function HubHomePage({
   searchParams: Promise<{ pay_err?: string; status_id?: string; billcode?: string }>;
 }) {
   const params = await searchParams;
+  let unlockedPlan: string | null = null;
+  if (params?.status_id === '1' && params?.billcode) {
+    const v = await verifyAndUnlockBill(params.billcode);
+    if (v.verifiedPaid && v.planId) unlockedPlan = v.planId;
+  }
 
   const [{ data: projects }, { data: profiles }] = await Promise.all([
     db.from('projects').select('id, slug, name, url').eq('status', 'active').order('created_at'),
@@ -149,7 +155,8 @@ export default async function HubHomePage({
         )}
         {params?.status_id === '1' && (
           <div style={{ padding: 12, borderRadius: 10, background: '#14532d', border: '1px solid #4ade80', fontSize: 13, marginBottom: 16 }}>
-            ✅ Terima kasih! Pembayaran FPX anda telah berjaya diterima.
+            ✅ Terima kasih! Pembayaran FPX anda telah berjaya diterima
+            {unlockedPlan ? ` — pelan ${unlockedPlan.toUpperCase()} telah diaktifkan secara automatik. Sila log masuk di aplikasi menggunakan e-mel yang sama!` : '.'}
           </div>
         )}
         {params?.status_id === '2' && (
