@@ -43,14 +43,37 @@ export default async function HubHomePage({
     db.from('project_profiles').select('project_id, raw_profile, verified_facts'),
   ]);
 
-  const profileMap: Record<string, { desc: string; playUrl: string | null }> = {};
+  const profileMap: Record<
+    string,
+    { desc: string; playUrl: string | null; priceMyr: number; priceCycle: string }
+  > = {};
   for (const pr of profiles ?? []) {
     if (!pr.project_id) continue;
     const vf = (pr.verified_facts as any) ?? {};
     profileMap[pr.project_id] = {
       desc: vf?.storyboard?.deep_summary || pr.raw_profile || '',
       playUrl: vf?.play_store_url ?? null,
+      priceMyr: Number(vf?.price_myr ?? 0) || 0,
+      priceCycle: String(vf?.price_cycle ?? 'once'),
     };
+  }
+
+  const pricedProjects = (projects ?? [])
+    .map((p: any) => {
+      const info = profileMap[p.id];
+      return {
+        id: p.id,
+        name: p.name,
+        priceMyr: info?.priceMyr ?? 0,
+        priceCycle: info?.priceCycle ?? 'once',
+      };
+    })
+    .filter((p) => p.priceMyr > 0);
+
+  function cycleText(cycle: string): string {
+    if (cycle === 'monthly') return '/ bulan';
+    if (cycle === 'yearly') return '/ tahun';
+    return 'Seumur Hidup';
   }
 
   const totalApps = projects?.length ?? 0;
@@ -259,6 +282,11 @@ export default async function HubHomePage({
               required
               style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
             >
+              {pricedProjects.map((pp) => (
+                <option key={pp.id} value={`project:${pp.id}`}>
+                  {pp.name} — RM {pp.priceMyr} ({cycleText(pp.priceCycle)})
+                </option>
+              ))}
               <option value="starter:39">Pelan Starter — RM 39 / bulan</option>
               <option value="pro:99">Pelan Pro — RM 99 / bulan</option>
               <option value="agency:249">Pelan Agensi — RM 249 / bulan</option>

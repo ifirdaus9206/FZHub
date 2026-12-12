@@ -1,10 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/lib/supabase';
 
 const ALLOWED_PLANS: Record<string, { label: string; amountSen: number }> = {
   'starter:39': { label: 'Bersama FZ Starter', amountSen: 3900 },
   'pro:99': { label: 'Bersama FZ Pro', amountSen: 9900 },
   'agency:249': { label: 'Bersama FZ Agensi', amountSen: 24900 },
 };
+
+async function resolvePlan(planKey: string): Promise<{ label: string; amountSen: number } | null> {
+  if (ALLOWED_PLANS[planKey]) return ALLOWED_PLANS[planKey];
+
+  if (planKey.startsWith('project:')) {
+    const projectId = planKey.slice('project:'.length).trim();
+    if (!projectId) return null;
+
+    const [{ data: proj }, { data: prof }] = await Promise.all([
+      db.from('projects').select('name').eq('id', projectId).eq('status', 'active').maybeSingle(),
+      db.from('project_profiles').select('verified_facts').eq('project_id', projectId).maybeSingle(),
+    ]);
+
+    const priceMyr = Number((prof?.verified_facts as any)?.price_myr ?? 0);
+    if (!proj?.name || !Number.isFinite(priceMyr) || priceMyr < 1) return null;
+
+    return {
+      label: String(proj.name).slice(0, 30),
+      amountSen: Math.round(priceMyr * 100),
+    };
+  }
+
+  return null;
+}
 
 export async function POST(req: NextRequest) {
   const secretKey = process.env.TOYYIBPAY_SECRET_KEY;
@@ -20,7 +45,7 @@ export async function POST(req: NextRequest) {
 
   const fd = await req.formData();
   const planKey = String(fd.get('plan') || '');
-  const plan = ALLOWED_PLANS[planKey];
+  const plan = await resolvePlan(planKey);
   if (!plan) {
     return NextResponse.redirect(new URL('/?pay_err=Pelan+tidak+sah.', req.url), 303);
   }
