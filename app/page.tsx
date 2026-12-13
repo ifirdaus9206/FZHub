@@ -395,6 +395,57 @@ export default async function HubHomePage({
           </form>
         </section>
 
+        {/* Panduan Ringkas Pelanggan: Cara Langgan & Pasang Aplikasi di Google Chrome / Telefon */}
+        <section
+          id="panduan"
+          style={{
+            marginTop: 22,
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(56,189,248,0.3)',
+            borderRadius: 14,
+            padding: 16,
+            display: 'grid',
+            gap: 12,
+          }}
+        >
+          <div>
+            <h2 style={{ margin: '0 0 4px', fontSize: 16, color: '#facc15' }}>
+              📱 Cara Langgan &amp; Pasang Aplikasi ke Telefon (3 Langkah Mudah)
+            </h2>
+            <p style={{ margin: 0, fontSize: 12, color: '#cbd5e1' }}>
+              Semua aplikasi Bersama FZ diuruskan di satu tempat (<b>fzhab.online</b>) — tiada muat turun berat diperlukan.
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gap: 10, fontSize: 13, lineHeight: 1.5, color: '#e2e8f0' }}>
+            <div style={{ padding: 10, borderRadius: 10, background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <b style={{ color: '#4ade80' }}>1. Pilih Pelan &amp; Bayar FPX</b>
+              <div style={{ marginTop: 3, color: '#cbd5e1', fontSize: 12 }}>
+                Pilih aplikasi dan pelan di kotak pembayaran atas, masukkan <b>e-mel aktif anda</b>, kemudian lengkapkan bayaran FPX (Maybank2U, CIMB, Bank Islam, BSN &amp; semua bank Malaysia).
+              </div>
+            </div>
+
+            <div style={{ padding: 10, borderRadius: 10, background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <b style={{ color: '#38bdf8' }}>2. Log Masuk Guna E-mel Yang Sama (Terbuka Automatik)</b>
+              <div style={{ marginTop: 3, color: '#cbd5e1', fontSize: 12 }}>
+                Tekan butang <b>🚀 Buka Aplikasi Sekarang</b> pada kad aplikasi pilihan anda di atas, lalu log masuk (atau daftar) menggunakan <b>e-mel yang sama</b> seperti masa bayar — pelan anda akan <b>terbuka secara automatik</b> tanpa perlu kod manual!
+              </div>
+            </div>
+
+            <div style={{ padding: 10, borderRadius: 10, background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <b style={{ color: '#facc15' }}>3. Pasang Ikon Aplikasi di Skrin Utama Telefon (Google Chrome / Safari)</b>
+              <ul style={{ margin: '6px 0 0', paddingLeft: 18, color: '#cbd5e1', fontSize: 12, display: 'grid', gap: 4 }}>
+                <li>
+                  <b>Android (Google Chrome):</b> Buka aplikasi → tekan ikon <b>3 titik (⋮)</b> di penjuru kanan atas → pilih <b>Pasang aplikasi / Tambah ke skrin utama</b> → tekan <b>Pasang</b>.
+                </li>
+                <li>
+                  <b>iPhone (Safari):</b> Buka aplikasi → tekan ikon <b>Kongsi (⬆️)</b> di bahagian bawah → pilih <b>Tambah ke Skrin Utama (Add to Home Screen)</b> → tekan <b>Tambah</b>.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
         <footer style={{ textAlign: 'center', marginTop: 28, color: '#64748b', fontSize: 12 }}>
           © {new Date().getFullYear()} Bersama FZ · FZHub
         </footer>
