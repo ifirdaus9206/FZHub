@@ -2,17 +2,17 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://fzhab.online'),
-  title: 'FZHub (fzhab.online) — Bersama FZ · Aplikasi & Pembayaran Rasmi',
+  title: 'Bersama FZ (fzhab.online) — Portal Rasmi Aplikasi AI & Pembayaran',
   description:
-    'Portal rasmi Bersama FZ (fzhab.online). Akses semua aplikasi AI, projek digital, dan pusat pembayaran rasmi Bersama FZ di satu tempat.',
+    'Portal rasmi Bersama FZ di fzhab.online. Akses semua aplikasi AI Malaysia (SnapStok AI, Affiliate AI) dan pusat pembayaran FPX rasmi Bersama FZ di satu tempat.',
   keywords: [
-    'fzhab',
     'fzhab.online',
     'www.fzhab.online',
-    'FZHub',
     'Bersama FZ',
-    'aplikasi Bersama FZ',
-    'AI Malaysia',
+    'fzhab',
+    'SnapStok AI',
+    'aplikasi AI Malaysia',
+    'portal rasmi Bersama FZ',
   ],
   alternates: {
     canonical: 'https://fzhab.online',
@@ -30,38 +30,74 @@ export const metadata: Metadata = {
     locale: 'ms_MY',
     url: 'https://fzhab.online',
     siteName: 'Bersama FZ · fzhab.online',
-    title: 'FZHub (fzhab.online) — Bersama FZ · Aplikasi & Pembayaran Rasmi',
+    title: 'Bersama FZ (fzhab.online) — Portal Rasmi Aplikasi AI & Pembayaran',
     description:
-      'Akses semua aplikasi dan pembayaran rasmi Bersama FZ di https://fzhab.online.',
+      'Akses semua aplikasi AI dan pembayaran rasmi Bersama FZ di https://fzhab.online.',
     images: [
       {
-        url: '/hero-banner.webp',
-        width: 1024,
-        height: 1024,
-        alt: 'Bersama FZ — fzhab.online',
+        url: '/icon-512.png',
+        width: 512,
+        height: 512,
+        alt: 'Logo Rasmi Bersama FZ — fzhab.online',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FZHub (fzhab.online) — Bersama FZ',
-    description: 'Akses semua aplikasi dan pembayaran rasmi Bersama FZ di fzhab.online.',
-    images: ['/hero-banner.webp'],
+    title: 'Bersama FZ (fzhab.online) — Portal Rasmi Aplikasi AI',
+    description: 'Akses semua aplikasi AI dan pembayaran rasmi Bersama FZ di fzhab.online.',
+    images: ['/icon-512.png'],
   },
   manifest: '/manifest.json',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '64x64' },
+      { url: '/favicon.ico', sizes: '64x64', type: 'image/x-icon' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
+    shortcut: ['/favicon.ico'],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'Bersama FZ',
+      alternateName: ['fzhab.online', 'Bersama FZ Hub'],
+      url: 'https://fzhab.online',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://fzhab.online/icon-512.png',
+        width: 512,
+        height: 512,
+      },
+      description:
+        'Portal rasmi Bersama FZ di fzhab.online yang menghimpunkan aplikasi AI tempatan Malaysia dan pusat langganan rasmi.',
+    },
+    {
+      '@type': 'WebSite',
+      name: 'Bersama FZ',
+      alternateName: 'fzhab.online',
+      url: 'https://fzhab.online',
+      inLanguage: 'ms-MY',
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ms">
+      <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: '#0f172a', color: '#fff' }}>
         {children}
       </body>
