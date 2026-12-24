@@ -130,7 +130,7 @@ export default async function HubHomePage({
           />
           <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>Bersama FZ · fzhab.online</h1>
           <p style={{ margin: 0, color: '#cbd5e1', fontSize: 13 }}>
-            Pilih aplikasi di bawah — setiap kad menerangkan fungsi aplikasi sebelum anda masuk
+            Semua aplikasi boleh dicuba secara <b>PERCUMA</b> — pembelian &amp; naik taraf dibuat terus di dalam app
           </p>
           <div
             style={{
@@ -138,13 +138,13 @@ export default async function HubHomePage({
               marginTop: 10,
               padding: '4px 12px',
               borderRadius: 999,
-              background: 'rgba(250,204,21,0.16)',
-              color: '#facc15',
+              background: 'rgba(56,189,248,0.18)',
+              color: '#7dd3fc',
               fontSize: 12,
               fontWeight: 700,
             }}
           >
-            {totalApps} Aplikasi Aktif Tersedia
+            ✨ PERCUMA UNTUK MULA · {totalApps} Aplikasi Aktif
           </div>
         </div>
 
@@ -229,38 +229,30 @@ export default async function HubHomePage({
                         >
                           {isPlay ? 'Google Play' : 'Aplikasi Web'}
                         </span>
-                        {info?.tiers?.length ? (
-                          info.tiers.map((t, ti) => (
-                            <span
-                              key={ti}
-                              style={{
-                                fontSize: 10,
-                                padding: '2px 8px',
-                                borderRadius: 999,
-                                background: t.price_myr > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)',
-                                color: t.price_myr > 0 ? '#4ade80' : '#7dd3fc',
-                                fontWeight: 700,
-                              }}
-                            >
-                              {t.name}: {t.price_myr > 0 ? `RM${t.price_myr}` : 'Percuma'}
-                            </span>
-                          ))
-                        ) : (
-                          <span
-                            style={{
-                              fontSize: 10,
-                              padding: '2px 8px',
-                              borderRadius: 999,
-                              background: (info?.priceMyr ?? 0) > 0 ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)',
-                              color: (info?.priceMyr ?? 0) > 0 ? '#4ade80' : '#7dd3fc',
-                              fontWeight: 700,
-                            }}
-                          >
-                            {(info?.priceMyr ?? 0) > 0
-                              ? `RM ${info.priceMyr} · ${cycleText(info.priceCycle)}`
-                              : 'Percuma'}
-                          </span>
-                        )}
+                        <span
+                          style={{
+                            fontSize: 10,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: 'rgba(34,197,94,0.22)',
+                            color: '#4ade80',
+                            fontWeight: 800,
+                          }}
+                        >
+                          PERCUMA
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 10,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: 'rgba(56,189,248,0.16)',
+                            color: '#7dd3fc',
+                            fontWeight: 600,
+                          }}
+                        >
+                          Pembelian Dalam App
+                        </span>
                       </div>
                       <p style={{ margin: '5px 0 0', fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>
                         {desc}
@@ -320,88 +312,13 @@ export default async function HubHomePage({
           )}
         </section>
 
-        {/* Pusat Pembayaran ToyyibPay (FPX / DuitNow) */}
-        <section
-          id="bayar"
-          style={{
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(250,204,21,0.35)',
-            borderRadius: 14,
-            padding: 16,
-          }}
-        >
-          <h2 style={{ margin: '0 0 6px', fontSize: 17 }}>💳 Pusat Pembayaran Bersama FZ</h2>
-          <p style={{ margin: '0 0 14px', fontSize: 12, color: '#cbd5e1' }}>
-            Bayaran selamat melalui FPX / Perbankan Dalam Talian (ToyyibPay).
-          </p>
-
-          <form action="/api/checkout" method="POST" style={{ display: 'grid', gap: 10 }}>
-            <select
-              name="plan"
-              required
-              style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
-            >
-              {checkoutOptions.length > 0 ? (
-                checkoutOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))
-              ) : (
-                <>
-                  <option value="starter:39">Pelan Starter — RM 39 / bulan</option>
-                  <option value="pro:99">Pelan Pro — RM 99 / bulan</option>
-                  <option value="agency:249">Pelan Agensi — RM 249 / bulan</option>
-                </>
-              )}
-            </select>
-
-            <input
-              name="name"
-              placeholder="Nama penuh anda"
-              required
-              style={{ width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
-            />
-            <input
-              name="email"
-              type="email"
-              placeholder="Alamat e-mel (untuk resit)"
-              required
-              style={{ width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
-            />
-            <input
-              name="phone"
-              type="tel"
-              placeholder="No. telefon (cth: 0123456789)"
-              required
-              style={{ width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 8, border: '1px solid #475569', background: '#0f172a', color: '#fff', fontSize: 14 }}
-            />
-            <button
-              type="submit"
-              style={{
-                width: '100%',
-                padding: '12px 14px',
-                borderRadius: 10,
-                border: 0,
-                background: '#22c55e',
-                color: '#052e16',
-                fontWeight: 700,
-                fontSize: 15,
-                cursor: 'pointer',
-              }}
-            >
-              Teruskan ke Pembayaran FPX
-            </button>
-          </form>
-        </section>
-
-        {/* Panduan Ringkas Pelanggan: Cara Langgan & Pasang Aplikasi di Google Chrome / Telefon */}
+        {/* Makluman Model Baharu: Percuma di Portal, Pembelian & Naik Taraf Di Dalam App */}
         <section
           id="panduan"
           style={{
-            marginTop: 22,
+            marginTop: 8,
             background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(56,189,248,0.3)',
+            border: '1px solid rgba(56,189,248,0.32)',
             borderRadius: 14,
             padding: 16,
             display: 'grid',
@@ -410,25 +327,25 @@ export default async function HubHomePage({
         >
           <div>
             <h2 style={{ margin: '0 0 4px', fontSize: 16, color: '#facc15' }}>
-              📱 Cara Langgan &amp; Pasang Aplikasi ke Telefon (3 Langkah Mudah)
+              📱 Cara Guna &amp; Pasang Aplikasi ke Telefon (Percuma Untuk Mula!)
             </h2>
             <p style={{ margin: 0, fontSize: 12, color: '#cbd5e1' }}>
-              Semua aplikasi Bersama FZ diuruskan di satu tempat (<b>fzhab.online</b>) — tiada muat turun berat diperlukan.
+              Semua aplikasi Bersama FZ di <b>fzhab.online</b> boleh dibuka secara <b>Percuma</b> dahulu — tiada bayaran awal diperlukan di laman ini.
             </p>
           </div>
 
           <div style={{ display: 'grid', gap: 10, fontSize: 13, lineHeight: 1.5, color: '#e2e8f0' }}>
             <div style={{ padding: 10, borderRadius: 10, background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <b style={{ color: '#4ade80' }}>1. Pilih Pelan &amp; Bayar FPX</b>
+              <b style={{ color: '#4ade80' }}>1. Buka Aplikasi Secara Percuma</b>
               <div style={{ marginTop: 3, color: '#cbd5e1', fontSize: 12 }}>
-                Pilih aplikasi dan pelan di kotak pembayaran atas, masukkan <b>e-mel aktif anda</b>, kemudian lengkapkan bayaran FPX (Maybank2U, CIMB, Bank Islam, BSN &amp; semua bank Malaysia).
+                Tekan butang <b>🚀 Buka Aplikasi Sekarang</b> pada mana-mana aplikasi di atas untuk terus mencuba secara <b>Percuma</b>.
               </div>
             </div>
 
             <div style={{ padding: 10, borderRadius: 10, background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <b style={{ color: '#38bdf8' }}>2. Log Masuk Guna E-mel Yang Sama (Terbuka Automatik)</b>
+              <b style={{ color: '#38bdf8' }}>2. Pembelian &amp; Naik Taraf Di Dalam App</b>
               <div style={{ marginTop: 3, color: '#cbd5e1', fontSize: 12 }}>
-                Tekan butang <b>🚀 Buka Aplikasi Sekarang</b> pada kad aplikasi pilihan anda di atas, lalu log masuk (atau daftar) menggunakan <b>e-mel yang sama</b> seperti masa bayar — pelan anda akan <b>terbuka secara automatik</b> tanpa perlu kod manual!
+                Jika anda mahu membuka ciri penuh atau naik taraf pelan, semua pembelian (FPX / perbankan dalam talian) dilakukan terus dengan selamat <b>di dalam aplikasi</b> masing-masing.
               </div>
             </div>
 
