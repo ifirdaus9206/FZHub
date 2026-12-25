@@ -1,20 +1,20 @@
 {
-  "name": "FZHub — Bersama FZ",
-  "short_name": "FZHub",
-  "description": "Portal rasmi aplikasi dan pembayaran Bersama FZ (fzhab.online).",
+  "name": "Bersama FZ — fzhab.online",
+  "short_name": "Bersama FZ",
+  "description": "Portal rasmi aplikasi Bersama FZ (fzhab.online).",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/icon-192.png?v=3",
+      "src": "/icon-192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png?v=3",
+      "src": "/icon-512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
