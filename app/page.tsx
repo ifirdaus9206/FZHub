@@ -117,7 +117,7 @@ export default async function HubHomePage({
         {/* Header Logo Rasmi Bersama FZ (fzhab.online) */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <img
-            src="/logo-fz.jpg?v=2"
+            src="/logo-fz.jpg?v=6"
             alt="Logo Rasmi Bersama FZ"
             width={104}
             height={104}
