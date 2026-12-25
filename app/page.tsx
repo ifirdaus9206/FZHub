@@ -117,15 +117,15 @@ export default async function HubHomePage({
         {/* Header Logo Rasmi Bersama FZ (fzhab.online) */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <img
-            src="/logo-fz.jpg?v=6"
+            src="/logo-fz.png?v=7"
             alt="Logo Rasmi Bersama FZ"
-            width={104}
-            height={104}
+            width={112}
+            height={112}
             style={{
+              display: 'inline-block',
               borderRadius: '50%',
-              objectFit: 'cover',
-              border: '3px solid #facc15',
-              boxShadow: '0 10px 28px rgba(250,204,21,0.28)',
+              objectFit: 'contain',
+              filter: 'drop-shadow(0 8px 22px rgba(250,204,21,0.32))',
             }}
           />
           <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>Bersama FZ · fzhab.online</h1>
