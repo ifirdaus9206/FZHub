@@ -128,9 +128,9 @@ export default async function HubHomePage({
               filter: 'drop-shadow(0 8px 22px rgba(250,204,21,0.32))',
             }}
           />
-          <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>Bersama FZ · fzhab.online</h1>
+          <h1 style={{ margin: '12px 0 4px', fontSize: 24 }}>Bersama FZ · https://fzhab.online</h1>
           <p style={{ margin: 0, color: '#cbd5e1', fontSize: 13 }}>
-            Semua aplikasi boleh dicuba secara <b>PERCUMA</b> — pembelian &amp; naik taraf dibuat terus di dalam app
+            Pusat rasmi pelbagai aplikasi pintar kumpulan Bersama FZ — cuba <b>PERCUMA</b> atau pilih langganan di satu tempat
           </p>
           <div
             style={{

@@ -2,17 +2,18 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://fzhab.online'),
-  title: 'Bersama FZ (fzhab.online) — Portal Rasmi Aplikasi AI & Pembayaran',
+  title: 'Bersama FZ (fzhab.online) — Pusat Rasmi Pelbagai Aplikasi AI, Utiliti & Langganan',
   description:
-    'Portal rasmi Bersama FZ di fzhab.online. Akses semua aplikasi AI Malaysia (SnapStok AI, Affiliate AI) dan pusat pembayaran FPX rasmi Bersama FZ di satu tempat.',
+    'Portal rasmi kumpulan Bersama FZ di https://fzhab.online. Dapatkan pelbagai aplikasi pintar percuma dan pelan langganan untuk rutin harian, produktiviti, perniagaan, kreativiti dan banyak lagi di satu tempat.',
   keywords: [
     'fzhab.online',
     'www.fzhab.online',
     'Bersama FZ',
     'fzhab',
-    'SnapStok AI',
     'aplikasi AI Malaysia',
+    'aplikasi percuma Malaysia',
     'portal rasmi Bersama FZ',
+    'langganan aplikasi',
   ],
   alternates: {
     canonical: 'https://fzhab.online',
@@ -30,9 +31,9 @@ export const metadata: Metadata = {
     locale: 'ms_MY',
     url: 'https://fzhab.online',
     siteName: 'Bersama FZ · fzhab.online',
-    title: 'Bersama FZ (fzhab.online) — Portal Rasmi Aplikasi AI & Pembayaran',
+    title: 'Bersama FZ (fzhab.online) — Pusat Rasmi Pelbagai Aplikasi AI & Langganan',
     description:
-      'Akses semua aplikasi AI dan pembayaran rasmi Bersama FZ di https://fzhab.online.',
+      'Dapatkan pelbagai aplikasi pintar percuma dan pelan langganan rasmi kumpulan Bersama FZ di https://fzhab.online.',
     images: [
       {
         url: '/icon-512.png',
@@ -44,8 +45,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Bersama FZ (fzhab.online) — Portal Rasmi Aplikasi AI',
-    description: 'Akses semua aplikasi AI dan pembayaran rasmi Bersama FZ di fzhab.online.',
+    title: 'Bersama FZ (fzhab.online) — Pusat Pelbagai Aplikasi AI & Utiliti',
+    description: 'Dapatkan pelbagai aplikasi percuma dan langganan rasmi Bersama FZ di https://fzhab.online.',
     images: ['/icon-512.png'],
   },
   manifest: '/manifest.json?v=4',
@@ -75,7 +76,7 @@ const jsonLd = {
         height: 512,
       },
       description:
-        'Portal rasmi Bersama FZ di fzhab.online yang menghimpunkan aplikasi AI tempatan Malaysia dan pusat langganan rasmi.',
+        'Portal rasmi kumpulan Bersama FZ di https://fzhab.online yang menghimpunkan pelbagai aplikasi pintar percuma, utiliti harian, serta pusat langganan rasmi.',
     },
     {
       '@type': 'WebSite',
